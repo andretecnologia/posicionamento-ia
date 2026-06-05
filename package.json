@@ -1,0 +1,25 @@
+{
+  "name": "gamified-tech-learning-platform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Plataforma web gamificada para preparação de entrevistas técnicas de engenharia de software (arquivo único HTML5 + CSS3 + JS Vanilla ES6+).",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "coverage": "vitest run --coverage"
+  },
+  "keywords": [
+    "gamification",
+    "tech-interview",
+    "vanilla-js",
+    "vitest",
+    "fast-check"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "fast-check": "^3.23.1",
+    "jsdom": "^25.0.1",
+    "vitest": "^2.1.8"
+  }
+}

@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="Plataforma gamificada para preparação de entrevistas técnicas de engenharia de software."
+    />
+    <title>Tech Quest — Aprendizado Técnico Gamificado</title>
+
+    <!-- Ícones: Lucide via CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Google Fonts: Orbitron/Space Mono (títulos/XP), Nunito/Lexend (corpo) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&family=Space+Mono:wght@400;700&family=Nunito:wght@400..900&family=Lexend:wght@100..900&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --bg: #0a0e1a;
+        --bg-soft: #111729;
+        --bg-card: #161d33;
+        --bg-card-hover: #1c2542;
+        --border: #243049;
+        --accent: #00d4ff;
+        --accent-dim: #0096b3;
+        --xp: #ffd700;
+        --error: #ff6b6b;
+        --success: #4ade80;
+        --text: #e6ecff;
+        --text-dim: #93a0c4;
+        --font-title: "Orbitron", "Space Mono", monospace;
+        --font-body: "Nunito", "Lexend", system-ui, sans-serif;
+        --radius: 14px;
+        --shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+      }
+
+      * { box-sizing: border-box; }
+
+      html, body { margin: 0; padding: 0; min-height: 100vh; }
+
+      body {
+        background: radial-gradient(1200px 600px at 80% -10%, #15203b 0%, var(--bg) 55%);
+        color: var(--text);
+        font-family: var(--font-body);
+        -webkit-font-smoothing: antialiased;
+        font-size: 16px;
+      }
+
+      h1, h2, h3, .title-font { font-family: var(--font-title); letter-spacing: 0.04em; }
+
+      button { font-family: inherit; cursor: pointer; }
+
+      a { color: var(--accent); }
+
+      .hidden { display: none !important; }
+
+      /* ===== Layout shell ===== */
+      .shell { display: flex; min-height: 100vh; }
+
+      .sidebar {
+        width: 240px;
+        background: var(--bg-soft);
+        border-right: 1px solid var(--border);
+        padding: 20px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+      }
+
+      .brand {
+        font-family: var(--font-title);
+        font-weight: 800;
+        font-size: 1.15rem;
+        color: var(--accent);
+        padding: 6px 10px 18px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        color: var(--text-dim);
+        background: transparent;
+        border: none;
+        width: 100%;
+        text-align: left;
+        font-size: 0.98rem;
+        min-height: 44px;
+        transition: background 0.15s, color 0.15s;
+      }
+      .nav-item:hover { background: var(--bg-card); color: var(--text); }
+      .nav-item.active { background: linear-gradient(90deg, rgba(0,212,255,0.18), transparent); color: var(--accent); font-weight: 700; }
+      .nav-item i { width: 20px; height: 20px; }
+
+      .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+      /* ===== Header ===== */
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 16px 24px;
+        border-bottom: 1px solid var(--border);
+        background: rgba(10, 14, 26, 0.6);
+        backdrop-filter: blur(6px);
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        flex-wrap: wrap;
+      }
+
+      .user-chip { display: flex; align-items: center; gap: 10px; }
+      .avatar {
+        width: 42px; height: 42px; border-radius: 50%;
+        background: linear-gradient(135deg, var(--accent), #7c5cff);
+        display: grid; place-items: center;
+        font-family: var(--font-title); font-weight: 800; color: #06121f;
+      }
+      .user-meta { line-height: 1.2; }
+      .user-meta .name { font-weight: 800; }
+      .user-meta .role { font-size: 0.8rem; color: var(--text-dim); }
+
+      .stats { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+      .stat { display: flex; align-items: center; gap: 7px; font-weight: 700; }
+      .stat i { width: 18px; height: 18px; }
+      .stat.xp { color: var(--xp); }
+      .stat.streak { color: #ff9f43; }
+      .stat.level { color: var(--accent); }
+
+      .levelbar-wrap { min-width: 180px; }
+      .levelbar-label { font-size: 0.72rem; color: var(--text-dim); margin-bottom: 4px; display: flex; justify-content: space-between; }
+      .levelbar { height: 9px; background: #0c1426; border-radius: 99px; overflow: hidden; border: 1px solid var(--border); }
+      .levelbar > span { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--xp)); width: 0%; transition: width 0.6s ease; }
+
+      /* ===== Content ===== */
+      .content { padding: 24px; max-width: 1100px; width: 100%; margin: 0 auto; animation: fade 0.3s ease; }
+      @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+      .page-title { margin: 0 0 4px; font-size: 1.6rem; }
+      .page-sub { color: var(--text-dim); margin: 0 0 22px; }
+
+      .grid { display: grid; gap: 16px; }
+      .grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+      .grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+
+      .card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 18px;
+        box-shadow: var(--shadow);
+      }
+      .card.clickable { transition: transform 0.15s, border-color 0.15s, background 0.15s; }
+      .card.clickable:hover { transform: translateY(-3px); border-color: var(--accent-dim); background: var(--bg-card-hover); }
+
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        background: var(--accent); color: #06121f; border: none;
+        padding: 12px 18px; border-radius: 10px; font-weight: 800;
+        min-height: 44px; transition: filter 0.15s, transform 0.1s;
+      }
+      .btn:hover { filter: brightness(1.08); }
+      .btn:active { transform: scale(0.98); }
+      .btn.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent-dim); }
+      .btn.ghost { background: var(--bg-card); color: var(--text); border: 1px solid var(--border); }
+      .btn.danger { background: var(--error); color: #2a0a0a; }
+      .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+      input[type="text"], input[type="password"], select, textarea {
+        width: 100%; background: var(--bg-soft); border: 1px solid var(--border);
+        color: var(--text); border-radius: 10px; padding: 12px 14px; font-family: inherit; font-size: 1rem;
+        min-height: 44px;
+      }
+      textarea { min-height: 110px; resize: vertical; }
+      input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent-dim); border-color: var(--accent); }
+      label { display: block; font-weight: 700; margin: 0 0 6px; font-size: 0.9rem; }
+      .field { margin-bottom: 16px; }
+
+      .choice-row { display: flex; gap: 10px; flex-wrap: wrap; }
+      .choice {
+        flex: 1; min-width: 120px; background: var(--bg-soft); border: 1px solid var(--border);
+        border-radius: 12px; padding: 14px; text-align: center; min-height: 44px; color: var(--text);
+        transition: border-color 0.15s, background 0.15s;
+      }
+      .choice:hover { border-color: var(--accent-dim); }
+      .choice.selected { border-color: var(--accent); background: rgba(0,212,255,0.1); color: var(--accent); font-weight: 800; }
+      .choice .ic { font-size: 1.5rem; }
+      .choice small { display: block; color: var(--text-dim); font-weight: 400; margin-top: 4px; }
+      .choice.selected small { color: var(--accent); }
+
+      .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px; font-size: 0.78rem; font-weight: 700; }
+      .pill.locked { background: #2a2f40; color: #8893ad; }
+      .pill.unlocked { background: rgba(0,212,255,0.15); color: var(--accent); }
+      .pill.done { background: rgba(74,222,128,0.15); color: var(--success); }
+
+      .msg { padding: 12px 14px; border-radius: 10px; margin: 12px 0; font-weight: 600; }
+      .msg.error { background: rgba(255,107,107,0.12); color: var(--error); border: 1px solid rgba(255,107,107,0.3); }
+      .msg.ok { background: rgba(74,222,128,0.12); color: var(--success); border: 1px solid rgba(74,222,128,0.3); }
+      .msg.warn { background: rgba(255,215,0,0.1); color: var(--xp); border: 1px solid rgba(255,215,0,0.3); }
+      .msg.info { background: rgba(0,212,255,0.1); color: var(--accent); border: 1px solid rgba(0,212,255,0.25); }
+
+      .shake { animation: shake 0.4s; }
+      @keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)} 40%{transform:translateX(8px)} 60%{transform:translateX(-5px)} 80%{transform:translateX(5px)} }
+
+      .xp-float {
+        position: fixed; z-index: 9999; font-family: var(--font-title); font-weight: 900;
+        color: var(--xp); pointer-events: none; text-shadow: 0 2px 10px rgba(255,215,0,0.5);
+        animation: xpfloat 1.1s ease forwards; font-size: 1.4rem;
+      }
+      @keyframes xpfloat { 0%{opacity:0; transform:translateY(0) scale(0.8)} 20%{opacity:1} 100%{opacity:0; transform:translateY(-70px) scale(1.2)} }
+
+      .confetti { position: fixed; width: 10px; height: 14px; z-index: 9998; pointer-events: none; animation: conffall 2.2s linear forwards; }
+      @keyframes conffall { to { transform: translateY(100vh) rotate(720deg); opacity: 0; } }
+
+      .badge-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+      .badge {
+        text-align: center; padding: 16px; border-radius: 12px; border: 1px solid var(--border);
+        background: var(--bg-soft);
+      }
+      .badge.earned { border-color: var(--xp); background: rgba(255,215,0,0.07); }
+      .badge.locked { opacity: 0.45; filter: grayscale(0.7); }
+      .badge .emoji { font-size: 2rem; }
+      .badge .bname { font-weight: 800; font-size: 0.85rem; margin-top: 6px; }
+      .badge .bdesc { font-size: 0.72rem; color: var(--text-dim); margin-top: 4px; }
+
+      .node-map { display: flex; flex-direction: column; gap: 4px; }
+      .node {
+        display: flex; align-items: center; gap: 14px; padding: 14px 16px;
+        background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
+        position: relative;
+      }
+      .node.locked { opacity: 0.6; }
+      .node .node-ic { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--bg-soft); border: 2px solid var(--border); flex-shrink: 0; }
+      .node.unlocked .node-ic { border-color: var(--accent); color: var(--accent); }
+      .node.done .node-ic { border-color: var(--success); color: var(--success); }
+      .node-connector { width: 2px; height: 14px; background: var(--border); margin-left: 32px; }
+
+      .loading-box { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 30px; color: var(--accent); }
+      .spinner { width: 42px; height: 42px; border: 4px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+
+      .radar-wrap { display: flex; justify-content: center; }
+      .heatmap { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; max-width: 340px; }
+      .heat-cell { aspect-ratio: 1; border-radius: 4px; background: var(--bg-soft); border: 1px solid var(--border); }
+
+      .welcome-hero { text-align: center; padding: 40px 20px 10px; }
+      .welcome-hero h1 { font-size: 2.2rem; background: linear-gradient(90deg, var(--accent), var(--xp)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+      .center-wrap { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+      .onboard-card { max-width: 520px; width: 100%; }
+
+      .question-opt { display: block; width: 100%; text-align: left; margin: 8px 0; }
+      .question-opt.correct { border-color: var(--success); background: rgba(74,222,128,0.12); }
+      .question-opt.wrong { border-color: var(--error); background: rgba(255,107,107,0.12); }
+
+      .list-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+      .list-row:last-child { border-bottom: none; }
+
+      .modal-overlay { position: fixed; inset: 0; background: rgba(4,7,15,0.75); display: grid; place-items: center; z-index: 1000; padding: 20px; }
+      .modal { max-width: 460px; width: 100%; }
+
+      /* ===== Mobile bottom nav ===== */
+      .bottom-nav { display: none; }
+
+      @media (max-width: 768px) {
+        body { font-size: 17px; }
+        .sidebar { display: none; }
+        .content { padding: 16px; padding-bottom: 90px; }
+        .grid.cols-2, .grid.cols-3 { grid-template-columns: 1fr; }
+        .topbar { padding: 12px 16px; }
+        .levelbar-wrap { width: 100%; order: 3; }
+        .bottom-nav {
+          display: flex; position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+          background: var(--bg-soft); border-top: 1px solid var(--border);
+          justify-content: space-around; padding: 6px 4px;
+        }
+        .bottom-nav button {
+          background: none; border: none; color: var(--text-dim);
+          display: flex; flex-direction: column; align-items: center; gap: 2px;
+          font-size: 0.65rem; padding: 6px; min-width: 44px; min-height: 44px;
+        }
+        .bottom-nav button.active { color: var(--accent); }
+        .bottom-nav i { width: 22px; height: 22px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <div class="center-wrap"><div class="loading-box"><div class="spinner"></div><div>Carregando Tech Quest...</div></div></div>
+    </div>
+
+    <script>
+    // ====================================================================
+    // Tech Quest — Plataforma Gamificada de Aprendizado Técnico
+    // Aplicação de arquivo único: HTML + CSS + JS Vanilla, sem build step.
+    // ====================================================================
+    "use strict";
+
+    // ================= CATÁLOGO DE DOMÍNIO =================
+    const MODULES = [
+      { id: "fundamentos", name: "Fundamentos de Engenharia", icon: "code", topics: ["OOP","Programação Funcional","Clean Code","SOLID","Design Patterns","Estruturas de Dados","Algoritmos","Complexidade"] },
+      { id: "sre", name: "SRE & Confiabilidade", icon: "activity", topics: ["SLOs/SLIs","Error Budget","Observabilidade","Chaos Engineering","Disaster Recovery"] },
+      { id: "cloud-devops", name: "Cloud & DevOps", icon: "cloud", topics: ["IaC","CI/CD","Segurança","Kubernetes","Containers"] },
+      { id: "distribuidos", name: "Sistemas Distribuídos", icon: "network", topics: ["CAP/PACELC","Consenso","Consistência","Saga","CQRS","Event Sourcing"] },
+      { id: "ddd", name: "DDD", icon: "boxes", topics: ["Bounded Contexts","Aggregates","Domain Events","Repositórios","Context Mapping"] },
+      { id: "mensageria", name: "Integração & Mensageria", icon: "send", topics: ["Kafka","RabbitMQ","REST vs GraphQL vs gRPC","Circuit Breaker"] },
+      { id: "bancos-dados", name: "Bancos de Dados", icon: "database", topics: ["SQL vs NoSQL","Sharding","Caching","Migrations","ACID vs BASE"] },
+      { id: "testes", name: "Testes & Qualidade", icon: "check-check", topics: ["Pirâmide de testes","TDD","Contract Testing","Segurança de APIs","Autenticação/Autorização"] },
+      { id: "ia-aplicada", name: "IA Aplicada", icon: "brain", topics: ["RAG","Embeddings","Fine-tuning","Prompt Engineering","Vector DBs"] },
+      { id: "comportamental", name: "Comportamental & Liderança", icon: "users", topics: ["STAR method","Cenários clássicos","Liderança técnica"] },
+    ];
+
+    const LEVEL_TITLES = [
+      { min: 0, title: "Estagiário Curioso" },
+      { min: 300, title: "Dev Júnior" },
+      { min: 1000, title: "Engenheiro Sênior" },
+      { min: 2500, title: "Arquiteto de Sistemas" },
+      { min: 6000, title: "CTO Lendário" },
+    ];
+
+    const CARGOS = ["Estudante","Dev Júnior","Dev Pleno","Dev Sênior","Tech Lead","Arquiteto","Outro"];
+    const NIVEIS = [
+      { id: "Iniciante", icon: "sprout", desc: "Começando a jornada" },
+      { id: "Intermediário", icon: "trending-up", desc: "Já tenho base sólida" },
+      { id: "Avançado", icon: "rocket", desc: "Busco aprofundamento" },
+    ];
+
+    const BADGES = [
+      { id: "primeira-licao", emoji: "🎯", name: "Primeira Lição", desc: "Concluiu a primeira lição" },
+      { id: "ofensiva-7", emoji: "🔥", name: "Ofensiva de 7 dias", desc: "7 dias seguidos estudando" },
+      { id: "mestre-distribuidos", emoji: "🌐", name: "Mestre em Distribuídos", desc: "100% em Sistemas Distribuídos" },
+      { id: "entrevista-100", emoji: "🏆", name: "Entrevista Perfeita", desc: "Nota máxima numa entrevista" },
+      { id: "coruja-noturna", emoji: "🦉", name: "Coruja Noturna", desc: "Estudou após as 22h" },
+    ];
+
+    // ================= GAMIFICAÇÃO (lógica pura) =================
+    const XP = { CORRECT: 10, PERFECT: 15, MODULE: 50 };
+    const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
+
+    function multiplierFor(streakCorrect) {
+      if (streakCorrect >= 10) return 3.0;
+      if (streakCorrect >= 5) return 2.0;
+      if (streakCorrect >= 3) return 1.5;
+      return 1.0;
+    }
+    function interviewXp(score0to10) {
+      const s = clamp(score0to10, 0, 10) / 10;
+      return Math.round(30 + s * 70); // [30,100]
+    }
+    function levelForXp(xp) {
+      let level = 1;
+      while (level < 100 && xp >= 100 * level * level) level++;
+      return level;
+    }
+    function titleForXp(xp) {
+      let t = LEVEL_TITLES[0].title;
+      for (const lt of LEVEL_TITLES) if (xp >= lt.min) t = lt.title;
+      return t;
+    }
+    function levelProgressPercent(xp) {
+      const lvl = levelForXp(xp);
+      const cur = 100 * (lvl - 1) * (lvl - 1);
+      const next = 100 * lvl * lvl;
+      if (next <= cur) return 100;
+      return clamp(Math.round(((xp - cur) / (next - cur)) * 100), 0, 100);
+    }
+    function dayKey(d) { const x = new Date(d); return `${x.getFullYear()}-${x.getMonth()}-${x.getDate()}`; }
+    function isAfterDay(a, b) { return new Date(dayKey(a)).getTime() > new Date(dayKey(b)).getTime(); }
+
+    // ================= ESTADO E PERSISTÊNCIA =================
+    const STORAGE_KEY = "gtlp.session";
+    const API_KEY_STORAGE = "gtlp.apiKey";
+
+    function createInitialState(user) {
+      const now = new Date().toISOString();
+      const modules = {};
+      MODULES.forEach(m => { modules[m.id] = { completed: false, score: 0, lessons: {} }; });
+      return {
+        user: { name: user.name, cargo: user.cargo, nivel: user.nivel, createdAt: now },
+        progress: { xp: 0, level: 1, streak: 0, lastStudyDate: null, modules },
+        history: { interviews: [], searches: [], errors: [] },
+        badges: [],
+        reviewList: [],
+        stats: { answered: 0, correct: 0, studySeconds: 0, activity: {} },
+      };
+    }
+
+    function isValidUser(u) {
+      if (!u || typeof u !== "object") return false;
+      const name = typeof u.name === "string" ? u.name.trim() : "";
+      if (name.length < 1 || name.length > 50) return false;
+      if (!CARGOS.includes(u.cargo)) return false;
+      if (!NIVEIS.some(n => n.id === u.nivel)) return false;
+      return true;
+    }
+
+    function validateState(raw) {
+      if (!raw || typeof raw !== "object") return null;
+      if (!isValidUser(raw.user)) return null;
+      if (!raw.progress || typeof raw.progress !== "object") return null;
+      // normaliza campos que possam faltar (compat. com versões antigas)
+      const s = createInitialState(raw.user);
+      const p = raw.progress;
+      s.progress.xp = clamp(Number(p.xp) || 0, 0, 999999999);
+      s.progress.streak = clamp(Number(p.streak) || 0, 0, 3650);
+      s.progress.lastStudyDate = p.lastStudyDate || null;
+      s.progress.level = levelForXp(s.progress.xp);
+      if (p.modules && typeof p.modules === "object") {
+        MODULES.forEach(m => {
+          const mod = p.modules[m.id];
+          if (mod && typeof mod === "object") {
+            s.progress.modules[m.id] = {
+              completed: !!mod.completed,
+              score: clamp(Number(mod.score) || 0, 0, 100),
+              lessons: (mod.lessons && typeof mod.lessons === "object") ? mod.lessons : {},
+            };
+          }
+        });
+      }
+      if (raw.history && typeof raw.history === "object") {
+        s.history.interviews = Array.isArray(raw.history.interviews) ? raw.history.interviews.slice(0, 1000) : [];
+        s.history.searches = Array.isArray(raw.history.searches) ? raw.history.searches.slice(0, 1000) : [];
+        s.history.errors = Array.isArray(raw.history.errors) ? raw.history.errors.slice(0, 1000) : [];
+      }
+      s.badges = Array.isArray(raw.badges) ? [...new Set(raw.badges)].slice(0, 500) : [];
+      s.reviewList = Array.isArray(raw.reviewList) ? [...new Set(raw.reviewList)].slice(0, 1000) : [];
+      if (raw.stats && typeof raw.stats === "object") {
+        s.stats = {
+          answered: Number(raw.stats.answered) || 0,
+          correct: Number(raw.stats.correct) || 0,
+          studySeconds: Number(raw.stats.studySeconds) || 0,
+          activity: (raw.stats.activity && typeof raw.stats.activity === "object") ? raw.stats.activity : {},
+        };
+      }
+      return s;
+    }
+
+    function loadState() {
+      let raw;
+      try { raw = sessionStorage.getItem(STORAGE_KEY); } catch (e) { return null; }
+      if (!raw) return null;
+      let parsed;
+      try { parsed = JSON.parse(raw); } catch (e) { return null; }
+      return validateState(parsed);
+    }
+
+    function saveState(state) {
+      try {
+        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        return { ok: true };
+      } catch (e) {
+        return { ok: false, reason: e && e.name === "QuotaExceededError" ? "quota" : "unavailable" };
+      }
+    }
+
+    // ================= GERENCIADOR DE CHAVE =================
+    const KeyMgr = {
+      get() { try { return sessionStorage.getItem(API_KEY_STORAGE); } catch { return null; } },
+      set(k) { try { sessionStorage.setItem(API_KEY_STORAGE, k); } catch {} },
+      clear() { try { sessionStorage.removeItem(API_KEY_STORAGE); } catch {} },
+      has() { return !!this.get(); },
+    };
+
+    // ================= CLIENTE DA API (Anthropic) =================
+    const API_URL = "https://api.anthropic.com/v1/messages";
+    const MODEL = "claude-sonnet-4-20250514";
+
+    function buildRequestBody(systemPrompt, userPrompt) {
+      return {
+        model: MODEL,
+        max_tokens: 1000,
+        tools: [{ type: "web_search_20250305", name: "web_search", max_uses: 3 }],
+        system: systemPrompt,
+        messages: [{ role: "user", content: userPrompt }],
+      };
+    }
+
+    function parseContentBlocks(content) {
+      if (!Array.isArray(content)) return "";
+      let out = "";
+      for (const block of content) {
+        if (block && block.type === "text" && typeof block.text === "string") out += block.text;
+      }
+      return out.trim();
+    }
+
+    const PROMPTS = {
+      journey: "Você é um tutor técnico sênior preparando alguém para entrevistas. Explique de forma prática e atual, com exemplos de código quando útil. Seja encorajador.",
+      interview: "Você é um entrevistador técnico experiente. Conduza uma entrevista realista, faça perguntas claras e avalie com critério e empatia.",
+      free: "Você é um mentor técnico. Explique o conceito pedido com definição clara, um exemplo prático e uma analogia simples.",
+      review: "Você é um tutor de revisão. Crie microlições objetivas focadas em reforçar pontos fracos, com perguntas de fixação.",
+    };
+
+    // ================= BANCO DE CONTEÚDO OFFLINE =================
+    // Permite que toda a plataforma funcione SEM chave de API.
+    // A chave continua opcional para "enriquecer" o conteúdo com IA + web_search.
+
+    // Definições por subtópico (fallback offline). Chave: nome do subtópico.
+    const CONTENT = {
+      "OOP": { def: "Programação Orientada a Objetos organiza o código em objetos que combinam estado (atributos) e comportamento (métodos). Pilares: encapsulamento, herança, polimorfismo e abstração.", ex: "class Conta {\n  #saldo = 0;\n  depositar(v) { this.#saldo += v; }\n  get saldo() { return this.#saldo; }\n}", analogy: "Pense num carro: você usa o volante e os pedais (interface pública) sem precisar entender o motor (estado interno encapsulado)." },
+      "SOLID": { def: "Cinco princípios de design OO: Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation e Dependency Inversion. Visam código coeso e desacoplado.", ex: "// DIP: depender de abstração\nfunction Servico(repo /* interface */) {\n  this.salvar = (x) => repo.save(x);\n}", analogy: "São como regras de boa convivência num apartamento compartilhado: cada um cuida da sua parte e ninguém pisa no espaço do outro." },
+      "Clean Code": { def: "Conjunto de práticas para tornar o código legível e fácil de manter: nomes claros, funções pequenas, baixo aninhamento e ausência de duplicação.", ex: "// ruim: const d = 86400;\nconst SEGUNDOS_POR_DIA = 86400;", analogy: "Código limpo é como uma cozinha organizada: qualquer pessoa encontra o que precisa rapidamente." },
+      "Design Patterns": { def: "Soluções reutilizáveis para problemas recorrentes de design. Categorias: criacionais (Factory, Singleton), estruturais (Adapter, Facade) e comportamentais (Strategy, Observer).", ex: "// Strategy\nconst estrategias = { pix: a=>a, cartao: a=>a*1.03 };\nfunction cobrar(metodo, valor) { return estrategias[metodo](valor); }", analogy: "São receitas testadas: você não reinventa o bolo a cada vez, usa um padrão comprovado." },
+      "Estruturas de Dados": { def: "Formas de organizar dados para acesso e modificação eficientes: arrays, listas, pilhas, filas, árvores, grafos e tabelas hash.", ex: "const fila = [];\nfila.push('a'); // enfileira\nfila.shift();  // desenfileira", analogy: "Uma pilha de pratos: você sempre pega o de cima (LIFO). Uma fila de banco: o primeiro a chegar é o primeiro atendido (FIFO)." },
+      "Algoritmos": { def: "Sequências de passos para resolver problemas. Avaliados por correção e eficiência (tempo/espaço). Ex.: busca binária, ordenação, BFS/DFS.", ex: "function buscaBinaria(a, alvo){let l=0,r=a.length-1;while(l<=r){const m=(l+r)>>1;if(a[m]===alvo)return m;a[m]<alvo?l=m+1:r=m-1;}return -1;}", analogy: "Procurar uma palavra no dicionário: você abre no meio e descarta metade a cada passo (busca binária)." },
+      "Complexidade": { def: "Notação Big-O descreve como o custo de um algoritmo cresce com a entrada: O(1), O(log n), O(n), O(n log n), O(n²).", ex: "// O(n²): laços aninhados\nfor (i) for (j) compara(i, j);", analogy: "É a diferença entre conferir 1 pessoa, conferir todas, ou comparar todos com todos numa festa." },
+      "Programação Funcional": { def: "Paradigma baseado em funções puras, imutabilidade e composição. Evita efeitos colaterais e estado mutável compartilhado.", ex: "const dobrar = x => x*2;\nconst nums = [1,2,3].map(dobrar); // [2,4,6]", analogy: "É como uma linha de montagem: cada estação recebe algo, transforma e passa adiante, sem alterar a anterior." },
+      "SLOs/SLIs": { def: "SLI é uma métrica de qualidade (ex.: latência); SLO é a meta para essa métrica (ex.: 99,9% < 200ms); SLA é o contrato com consequências.", ex: "SLI: disponibilidade\nSLO: 99,9%/mês\nError budget: 0,1% (~43min)", analogy: "SLO é a meta de pontualidade de um trem; o error budget é o atraso total permitido no mês." },
+      "Error Budget": { def: "Orçamento de falhas derivado do SLO. Enquanto há budget, pode-se inovar; quando esgota, prioriza-se confiabilidade.", ex: "SLO 99,9% → 0,1% de budget\nGastou tudo? Congela features.", analogy: "É a mesada de erros: gastou tudo, para de arriscar até o próximo período." },
+      "Observabilidade": { def: "Capacidade de entender o estado interno de um sistema pelos seus sinais externos: logs, métricas e traces (os três pilares).", ex: "trace_id liga logs+métricas+spans de uma requisição.", analogy: "São os instrumentos do painel do avião: sem eles você voa às cegas." },
+      "CAP/PACELC": { def: "CAP: na presença de partição (P), escolha entre Consistência (C) e Disponibilidade (A). PACELC estende: senão (Else), troca entre Latência (L) e Consistência (C).", ex: "CP: bancos fortemente consistentes\nAP: DynamoDB/Cassandra (alta disponibilidade)", analogy: "Se a ponte entre duas cidades cai, você escolhe: respostas iguais (consistência) ou continuar atendendo (disponibilidade)." },
+      "Consenso": { def: "Processo de múltiplos nós concordarem num valor mesmo com falhas. Algoritmos: Paxos, Raft. Base de sistemas distribuídos confiáveis.", ex: "Raft: elege um líder que replica o log para os seguidores.", analogy: "Um grupo decidindo o restaurante: elegem um porta-voz e seguem a decisão dele para evitar caos." },
+      "Saga": { def: "Padrão para transações distribuídas: uma sequência de transações locais com ações compensatórias em caso de falha.", ex: "Pedido→Pagamento→Estoque; se estoque falha, estorna pagamento.", analogy: "Como desfazer passos de uma receita: se errou no fim, refaz cada etapa de trás pra frente." },
+      "CQRS": { def: "Command Query Responsibility Segregation: separa o modelo de escrita (comandos) do modelo de leitura (consultas), otimizando cada um.", ex: "Escrita: normalizada e transacional\nLeitura: desnormalizada e rápida", analogy: "Cozinha (escrita) e balcão de atendimento (leitura) de um restaurante: funções e otimizações diferentes." },
+      "Event Sourcing": { def: "Persiste o estado como uma sequência imutável de eventos, em vez do estado atual. O estado é reconstruído reproduzindo os eventos.", ex: "Eventos: ContaCriada, Depositado(100), Sacado(30)\nSaldo = soma dos eventos", analogy: "É o extrato bancário: você guarda cada transação, não só o saldo final." },
+      "Kafka": { def: "Plataforma de streaming de eventos distribuída, baseada em log particionado e durável, com alto throughput e consumidores em grupos.", ex: "Producer → Topic(partições) → Consumer Group", analogy: "Um mural de recados duradouro: quem escreve não espera; quem lê acompanha no próprio ritmo." },
+      "Circuit Breaker": { def: "Padrão de resiliência que interrompe chamadas a um serviço com falha, evitando cascata. Estados: fechado, aberto e meio-aberto.", ex: "Falhas > limite → abre → rejeita rápido → testa de novo", analogy: "Um disjuntor elétrico: desarma para proteger a casa quando há sobrecarga." },
+      "SQL vs NoSQL": { def: "SQL: relacional, esquema rígido, transações ACID. NoSQL: flexível, escala horizontal, modelos variados (documento, chave-valor, coluna, grafo).", ex: "SQL: JOINs e transações\nNoSQL: documentos aninhados", analogy: "SQL é um arquivo com fichas padronizadas; NoSQL é uma gaveta onde cada item tem seu formato." },
+      "Sharding": { def: "Particionamento horizontal de dados entre múltiplos nós para escalar. A chave de shard determina onde cada registro vive.", ex: "shard = hash(user_id) % N", analogy: "Dividir uma biblioteca enorme em prédios por inicial do sobrenome." },
+      "Caching": { def: "Armazenamento temporário de dados de acesso frequente para reduzir latência. Estratégias: cache-aside, write-through, TTL e invalidação.", ex: "if (cache.has(k)) return cache.get(k);\nconst v = db(k); cache.set(k, v, ttl);", analogy: "Deixar os temperos mais usados à mão na bancada em vez de ir ao armário toda vez." },
+      "ACID vs BASE": { def: "ACID (Atomicidade, Consistência, Isolamento, Durabilidade) prioriza correção; BASE (Basically Available, Soft state, Eventual consistency) prioriza disponibilidade e escala.", ex: "Banco financeiro: ACID\nFeed social: BASE", analogy: "ACID é um cofre de banco; BASE é um mural colaborativo que sincroniza aos poucos." },
+      "TDD": { def: "Test-Driven Development: escreva o teste que falha, faça-o passar com o mínimo de código, e refatore (red-green-refactor).", ex: "1) test(soma) falha\n2) implementa soma\n3) refatora", analogy: "É traçar o destino no GPS antes de dirigir: você sabe quando chegou." },
+      "Pirâmide de testes": { def: "Estratégia de distribuição: muitos testes unitários (base), menos de integração (meio) e poucos end-to-end (topo), pelo custo e velocidade.", ex: "Unit > Integração > E2E", analogy: "Uma pirâmide: base larga e barata, topo estreito e caro." },
+      "RAG": { def: "Retrieval-Augmented Generation: recupera documentos relevantes e os injeta no prompt para o modelo gerar respostas fundamentadas e atualizadas.", ex: "pergunta → busca vetorial → contexto → LLM → resposta", analogy: "É um aluno que consulta o livro antes de responder, em vez de só usar a memória." },
+      "Embeddings": { def: "Representações vetoriais densas de texto/dados que capturam semântica; itens semelhantes ficam próximos no espaço vetorial.", ex: "'rei'-'homem'+'mulher' ≈ 'rainha'", analogy: "Um mapa onde lugares com temas parecidos ficam perto uns dos outros." },
+      "Prompt Engineering": { def: "Arte de estruturar instruções para LLMs: contexto, papel, exemplos (few-shot), formato de saída e restrições claras.", ex: "Papel + Tarefa + Exemplos + Formato = bom prompt", analogy: "É dar um briefing claro a um freelancer talentoso: quanto melhor o pedido, melhor a entrega." },
+      "STAR method": { def: "Estrutura para respostas comportamentais: Situação, Tarefa, Ação e Resultado. Torna histórias claras e mensuráveis.", ex: "S: time atrasado\nT: entregar release\nA: repriorizei e automatizei\nR: -40% no tempo", analogy: "É o roteiro de uma boa história: cenário, objetivo, o que você fez e o desfecho." },
+      "Liderança técnica": { def: "Guiar tecnicamente um time: decisões de arquitetura, mentoria, alinhamento e remoção de bloqueios, equilibrando pessoas e tecnologia.", ex: "RFCs, 1:1s, revisão de design, mentoria.", analogy: "É ser o maestro: não toca todos os instrumentos, mas faz a orquestra soar junta." },
+      "Kubernetes": { def: "Orquestrador de containers que automatiza deploy, escala e self-healing. Conceitos: Pod, Deployment, Service, Ingress.", ex: "kubectl scale deploy/api --replicas=5", analogy: "Um gerente de porto que decide onde cada contêiner fica e os realoca se um guindaste falha." },
+      "Containers": { def: "Empacotam aplicação e dependências num ambiente isolado e portátil, compartilhando o kernel do host. Ex.: Docker.", ex: "FROM node:20\nCOPY . .\nCMD [\"node\",\"app.js\"]", analogy: "São lancheiras: tudo que a refeição precisa vai junto, e funciona em qualquer mesa." },
+      "CI/CD": { def: "Integração Contínua (build+test a cada commit) e Entrega/Deploy Contínuo (release automatizado), reduzindo risco e acelerando feedback.", ex: "push → build → test → deploy", analogy: "É uma esteira de fábrica que monta, inspeciona e embala automaticamente a cada peça nova." },
+      "Bounded Contexts": { def: "No DDD, fronteiras explícitas dentro das quais um modelo de domínio é consistente. Termos têm significado específico por contexto.", ex: "'Cliente' em Vendas ≠ 'Cliente' em Suporte", analogy: "Bairros de uma cidade: cada um tem suas regras e identidade próprias." },
+      "Aggregates": { def: "Cluster de objetos de domínio tratados como uma unidade de consistência, com uma raiz (aggregate root) controlando o acesso.", ex: "Pedido (raiz) controla seus Itens", analogy: "Um pedido de restaurante: você fala com o garçom (raiz), não com cada prato isoladamente." },
+    };
+
+    // Banco genérico de perguntas por módulo (fallback offline).
+    function questionsFor(moduleId, topicName) {
+      const bank = QUESTION_BANK[topicName] || QUESTION_BANK[moduleId] || GENERIC_QUESTIONS(topicName);
+      return bank;
+    }
+    function GENERIC_QUESTIONS(topic) {
+      return [
+        { type: "vf", q: `O conceito "${topic}" é relevante em entrevistas técnicas de engenharia.`, options: ["Verdadeiro", "Falso"], correct: 0, explain: "Sim — é um tema recorrente; dominar os fundamentos faz diferença." },
+        { type: "mc", q: `Qual a melhor atitude ao estudar "${topic}"?`, options: ["Decorar sem entender", "Entender o porquê e praticar com exemplos", "Ignorar a teoria", "Só ver vídeos sem praticar"], correct: 1, explain: "Compreender o motivo e praticar fixa o aprendizado de verdade." },
+      ];
+    }
+    const QUESTION_BANK = {
+      "SOLID": [
+        { type: "mc", q: "O 'S' de SOLID significa:", options: ["Single Responsibility", "Stateless", "Strategy", "Stack"], correct: 0, explain: "Single Responsibility: uma classe deve ter um único motivo para mudar." },
+        { type: "vf", q: "O princípio Open/Closed diz que entidades devem ser abertas para extensão e fechadas para modificação.", options: ["Verdadeiro", "Falso"], correct: 0, explain: "Exato — você estende o comportamento sem alterar o código existente." },
+      ],
+      "CAP/PACELC": [
+        { type: "mc", q: "No teorema CAP, durante uma partição de rede você escolhe entre:", options: ["Consistência e Disponibilidade", "Velocidade e Custo", "Memória e CPU", "SQL e NoSQL"], correct: 0, explain: "Sob partição, é Consistência vs Disponibilidade." },
+        { type: "vf", q: "PACELC considera o trade-off entre latência e consistência quando NÃO há partição.", options: ["Verdadeiro", "Falso"], correct: 0, explain: "O 'ELC' trata exatamente desse caso (Else: Latency vs Consistency)." },
+      ],
+      "TDD": [
+        { type: "mc", q: "Qual a ordem correta no TDD?", options: ["Refatorar→Testar→Codar", "Red→Green→Refactor", "Codar→Deploy→Testar", "Green→Red→Deploy"], correct: 1, explain: "Red (teste falha) → Green (passa) → Refactor (melhora)." },
+      ],
+      "Caching": [
+        { type: "mc", q: "Qual estratégia lê do cache e, se faltar, busca na fonte e popula o cache?", options: ["Write-through", "Cache-aside", "Write-behind", "Nenhuma"], correct: 1, explain: "Cache-aside (lazy loading): a aplicação gerencia o preenchimento sob demanda." },
+      ],
+      "Kubernetes": [
+        { type: "mc", q: "A menor unidade implantável no Kubernetes é o:", options: ["Container", "Pod", "Node", "Service"], correct: 1, explain: "O Pod encapsula um ou mais containers que compartilham rede e armazenamento." },
+      ],
+    };
+
+    function offlineLesson(topicName, moduleId) {
+      const c = CONTENT[topicName];
+      if (c) return c;
+      return {
+        def: `${topicName} é um tópico importante de ${MODULES.find(m=>m.id===moduleId)?.name || "engenharia"}. Estude a definição, veja como aparece na prática e relacione com problemas reais que você já enfrentou.`,
+        ex: "// Pratique implementando um exemplo pequeno relacionado ao conceito.",
+        analogy: "Tente explicar o conceito para alguém leigo usando uma analogia do dia a dia — se conseguir, você entendeu.",
+      };
+    }
+
+
+    async function callAPI(mode, userPrompt) {
+      const key = KeyMgr.get();
+      if (!key) throw new Error("NO_KEY");
+      const body = buildRequestBody(PROMPTS[mode] || PROMPTS.free, userPrompt);
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-api-key": key,
+          "anthropic-version": "2023-06-01",
+          "anthropic-dangerous-direct-browser-access": "true",
+        },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        const txt = await res.text().catch(() => "");
+        throw new Error(`HTTP ${res.status}: ${txt.slice(0, 200)}`);
+      }
+      const data = await res.json();
+      return parseContentBlocks(data.content);
+    }
+
+    // ================= ESTADO GLOBAL & HELPERS =================
+    let STATE = null;
+    let currentScreen = "journey";
+
+    const $ = sel => document.querySelector(sel);
+    const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+    const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+    function persist() {
+      const r = saveState(STATE);
+      if (!r.ok) toast("Não foi possível salvar o progresso (" + r.reason + ").", "error");
+    }
+
+    function refreshIcons() { if (window.lucide) window.lucide.createIcons(); }
+
+    let toastTimer;
+    function toast(message, kind = "info") {
+      let box = $("#toast");
+      if (!box) { box = el("div"); box.id = "toast"; box.style.cssText = "position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:9999;max-width:90%;"; document.body.appendChild(box); }
+      box.innerHTML = `<div class="msg ${kind}" style="box-shadow:var(--shadow)">${esc(message)}</div>`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { box.innerHTML = ""; }, 3500);
+    }
+
+    // ================= EFEITOS / MICROINTERAÇÕES =================
+    function floatXp(amount) {
+      const node = el("div", "xp-float", "+" + amount + " XP");
+      node.style.left = (window.innerWidth / 2 - 30) + "px";
+      node.style.top = "120px";
+      document.body.appendChild(node);
+      setTimeout(() => node.remove(), 1200);
+    }
+    function confetti() {
+      const colors = ["#00d4ff", "#ffd700", "#4ade80", "#ff6b6b", "#7c5cff"];
+      for (let i = 0; i < 60; i++) {
+        const c = el("div", "confetti");
+        c.style.left = Math.random() * 100 + "vw";
+        c.style.top = "-20px";
+        c.style.background = colors[i % colors.length];
+        c.style.animationDelay = Math.random() * 0.5 + "s";
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 2800);
+      }
+    }
+
+    // ================= GAMIFICAÇÃO APLICADA =================
+    let consecutiveCorrect = 0;
+
+    function recordActivity() {
+      const key = dayKey(new Date());
+      STATE.stats.activity[key] = (STATE.stats.activity[key] || 0) + 1;
+    }
+
+    function awardXp(baseAmount, opts = {}) {
+      const mult = opts.useStreak ? multiplierFor(consecutiveCorrect) : 1;
+      const gained = Math.round(baseAmount * mult);
+      STATE.progress.xp = clamp(STATE.progress.xp + gained, 0, 999999999);
+      const oldLevel = STATE.progress.level;
+      STATE.progress.level = levelForXp(STATE.progress.xp);
+      floatXp(gained);
+      if (STATE.progress.level > oldLevel) {
+        confetti();
+        toast("Subiu para o nível " + STATE.progress.level + " — " + titleForXp(STATE.progress.xp) + "!", "ok");
+      }
+      registerStudyDay();
+      updateHeader();
+      persist();
+      return gained;
+    }
+
+    function registerStudyDay() {
+      const now = new Date();
+      const last = STATE.progress.lastStudyDate;
+      if (!last) { STATE.progress.streak = 1; }
+      else if (isAfterDay(now, last)) { STATE.progress.streak = clamp(STATE.progress.streak + 1, 0, 3650); }
+      STATE.progress.lastStudyDate = now.toISOString();
+      recordActivity();
+      if (now.getHours() >= 22) grantBadge("coruja-noturna");
+      if (STATE.progress.streak >= 7) grantBadge("ofensiva-7");
+    }
+
+    function grantBadge(id) {
+      if (STATE.badges.includes(id)) return false;
+      STATE.badges.push(id);
+      const b = BADGES.find(x => x.id === id);
+      confetti();
+      toast("Conquista desbloqueada: " + (b ? b.name : id) + " " + (b ? b.emoji : ""), "ok");
+      persist();
+      return true;
+    }
+
+    function streakAtRisk() {
+      if (STATE.progress.streak <= 0 || !STATE.progress.lastStudyDate) return false;
+      return isAfterDay(new Date(), STATE.progress.lastStudyDate);
+    }
+
+    // ================= REVISÃO (lógica pura) =================
+    function isWeakTopic(rate, score) { return rate < 0.6 || score < 6; }
+    function buildReviewPlan(weak) {
+      const sorted = [...weak].sort((a, b) => a.perf - b.perf);
+      if (sorted.length === 0) return [];
+      if (sorted.length <= 2) return sorted;
+      return sorted.slice(0, 5);
+    }
+    function computeWeakTopics() {
+      const weak = [];
+      MODULES.forEach(m => {
+        const mod = STATE.progress.modules[m.id];
+        let correct = 0, total = 0;
+        Object.values(mod.lessons || {}).forEach(l => { correct += l.correct || 0; total += l.total || 0; });
+        if (total === 0) return;
+        const rate = correct / total;
+        const score = (mod.score || 0) / 10;
+        if (isWeakTopic(rate, score)) weak.push({ id: m.id, name: m.name, perf: rate, rate });
+      });
+      return weak;
+    }
+
+    // ================= SHELL: HEADER + NAVEGAÇÃO =================
+    const NAV = [
+      { id: "journey", label: "Jornada", icon: "map" },
+      { id: "interview", label: "Entrevista", icon: "mic" },
+      { id: "free", label: "Livre", icon: "search" },
+      { id: "review", label: "Revisão", icon: "repeat" },
+      { id: "progress", label: "Progresso", icon: "bar-chart-3" },
+      { id: "settings", label: "Config", icon: "settings" },
+    ];
+
+    function renderShell() {
+      const app = $("#app");
+      app.innerHTML = `
+        <div class="shell">
+          <aside class="sidebar">
+            <div class="brand"><i data-lucide="gamepad-2"></i> Tech Quest</div>
+            <nav id="sidenav"></nav>
+          </aside>
+          <div class="main">
+            <header class="topbar">
+              <div class="user-chip">
+                <div class="avatar" id="avatar"></div>
+                <div class="user-meta">
+                  <div class="name" id="hdr-name"></div>
+                  <div class="role" id="hdr-role"></div>
+                </div>
+              </div>
+              <div class="stats">
+                <div class="stat xp"><i data-lucide="star"></i><span id="hdr-xp">0</span> XP</div>
+                <div class="stat streak"><i data-lucide="flame"></i><span id="hdr-streak">0</span>d</div>
+                <div class="stat level"><i data-lucide="shield"></i><span id="hdr-level"></span></div>
+                <div class="levelbar-wrap">
+                  <div class="levelbar-label"><span id="hdr-title"></span><span id="hdr-pct">0%</span></div>
+                  <div class="levelbar"><span id="hdr-bar"></span></div>
+                </div>
+              </div>
+            </header>
+            <div id="screen" class="content"></div>
+          </div>
+        </div>
+        <nav class="bottom-nav" id="bottomnav"></nav>
+      `;
+      renderNavItems();
+      updateHeader();
+      navigate(currentScreen);
+      refreshIcons();
+    }
+
+    function renderNavItems() {
+      const side = $("#sidenav"), bottom = $("#bottomnav");
+      side.innerHTML = ""; bottom.innerHTML = "";
+      NAV.forEach(n => {
+        const b = el("button", "nav-item" + (n.id === currentScreen ? " active" : ""), `<i data-lucide="${n.icon}"></i> ${n.label}`);
+        b.onclick = () => navigate(n.id);
+        side.appendChild(b);
+        const bb = el("button", n.id === currentScreen ? "active" : "", `<i data-lucide="${n.icon}"></i>${n.label}`);
+        bb.onclick = () => navigate(n.id);
+        bottom.appendChild(bb);
+      });
+    }
+
+    function updateHeader() {
+      if (!STATE) return;
+      const xp = STATE.progress.xp;
+      $("#avatar").textContent = (STATE.user.name[0] || "?").toUpperCase();
+      $("#hdr-name").textContent = STATE.user.name;
+      $("#hdr-role").textContent = STATE.user.cargo + " · " + STATE.user.nivel;
+      $("#hdr-xp").textContent = xp.toLocaleString("pt-BR");
+      $("#hdr-streak").textContent = STATE.progress.streak;
+      $("#hdr-level").textContent = STATE.progress.level;
+      $("#hdr-title").textContent = titleForXp(xp);
+      $("#hdr-pct").textContent = levelProgressPercent(xp) + "%";
+      $("#hdr-bar").style.width = levelProgressPercent(xp) + "%";
+    }
+
+    function navigate(screen) {
+      currentScreen = screen;
+      renderNavItems();
+      const c = $("#screen");
+      c.innerHTML = "";
+      c.style.animation = "none"; void c.offsetWidth; c.style.animation = "";
+      SCREENS[screen]();
+      refreshIcons();
+      try { window.scrollTo(0, 0); } catch (e) {}
+    }
+
+    // ================= CONTEÚDO: API (opcional) OU OFFLINE =================
+    // Tenta enriquecer com IA se houver chave; caso contrário, usa o banco offline.
+    async function getDefinition(topicName, moduleId, mode = "free") {
+      const offline = offlineLesson(topicName, moduleId);
+      if (!KeyMgr.has()) return { source: "offline", ...offline };
+      try {
+        const prompt = `Explique de forma prática e atual o conceito "${topicName}" para uma entrevista técnica. Dê uma definição objetiva, um exemplo de código curto e uma analogia simples.`;
+        const text = await callAPI(mode, prompt);
+        if (text) return { source: "ia", def: text, ex: offline.ex, analogy: offline.analogy };
+        return { source: "offline", ...offline };
+      } catch (e) {
+        logError(mode, e.message);
+        return { source: "offline-fallback", ...offline };
+      }
+    }
+    function logError(ctx, message) {
+      STATE.history.errors.push({ context: ctx, message: String(message).slice(0, 200), date: new Date().toISOString() });
+      if (STATE.history.errors.length > 1000) STATE.history.errors.shift();
+    }
+
+    function loadingBox(msg) {
+      const msgs = ["Consultando o oráculo do conhecimento...", "Compilando sabedoria...", "Buscando exemplos atuais...", "Quase lá, herói!"];
+      return `<div class="loading-box"><div class="spinner"></div><div>${esc(msg || msgs[Math.floor(Math.random()*msgs.length)])}</div></div>`;
+    }
+
+    // ====================================================================
+    //  TELAS
+    // ====================================================================
+    const SCREENS = {};
+
+    // -------- JORNADA --------
+    SCREENS.journey = function () {
+      const c = $("#screen");
+      const adv = STATE.user.nivel === "Avançado";
+      let html = `<h1 class="page-title">Jornada de Aprendizado</h1>
+        <p class="page-sub">Avance pelos módulos e desbloqueie novos desafios. ${adv ? "Modo Avançado: todos os módulos liberados." : "Conclua um módulo para liberar o próximo."}</p>`;
+      if (streakAtRisk()) html += `<div class="msg warn"><i data-lucide="flame"></i> Sua ofensiva de ${STATE.progress.streak} dia(s) está em risco! Estude algo hoje para mantê-la viva. 🔥</div>`;
+      html += `<div class="node-map">`;
+      MODULES.forEach((m, i) => {
+        const mod = STATE.progress.modules[m.id];
+        const prev = i > 0 ? STATE.progress.modules[MODULES[i - 1].id] : null;
+        let nodeState = "unlocked";
+        if (mod.completed) nodeState = "done";
+        else if (!adv && prev && !prev.completed) nodeState = "locked";
+        const pill = nodeState === "done" ? `<span class="pill done"><i data-lucide="check"></i> Concluído</span>`
+          : nodeState === "locked" ? `<span class="pill locked"><i data-lucide="lock"></i> Bloqueado</span>`
+          : `<span class="pill unlocked"><i data-lucide="unlock"></i> Disponível</span>`;
+        if (i > 0) html += `<div class="node-connector"></div>`;
+        html += `<div class="node ${nodeState}" data-mod="${m.id}" data-state="${nodeState}">
+          <div class="node-ic"><i data-lucide="${m.icon}"></i></div>
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:800">${esc(m.name)}</div>
+            <div style="font-size:.8rem;color:var(--text-dim)">${m.topics.length} tópicos · ${mod.score}% de domínio</div>
+          </div>
+          ${pill}
+        </div>`;
+      });
+      html += `</div>`;
+      c.innerHTML = html;
+      c.querySelectorAll(".node").forEach(node => {
+        node.style.cursor = "pointer";
+        node.onclick = () => {
+          if (node.dataset.state === "locked") { toast("Conclua o módulo anterior para desbloquear este. Você consegue! 💪", "warn"); return; }
+          openModule(node.dataset.mod);
+        };
+      });
+    };
+
+    function openModule(moduleId) {
+      const m = MODULES.find(x => x.id === moduleId);
+      const c = $("#screen");
+      c.innerHTML = `<button class="btn ghost" id="back" style="margin-bottom:16px"><i data-lucide="arrow-left"></i> Voltar</button>
+        <h1 class="page-title">${esc(m.name)}</h1>
+        <p class="page-sub">Escolha um tópico para estudar. Cada lição tem explicação e perguntas.</p>
+        <div class="grid cols-2" id="topiclist"></div>`;
+      $("#back").onclick = () => navigate("journey");
+      const list = $("#topiclist");
+      m.topics.forEach(t => {
+        const lesson = STATE.progress.modules[m.id].lessons[t];
+        const done = lesson && lesson.completed;
+        const card = el("div", "card clickable", `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+          <span style="font-weight:700">${esc(t)}</span>
+          ${done ? '<span class="pill done"><i data-lucide="check"></i></span>' : '<i data-lucide="chevron-right"></i>'}</div>`);
+        card.onclick = () => openLesson(moduleId, t);
+        list.appendChild(card);
+      });
+      refreshIcons();
+    }
+
+    async function openLesson(moduleId, topic) {
+      const c = $("#screen");
+      c.innerHTML = `<button class="btn ghost" id="back" style="margin-bottom:16px"><i data-lucide="arrow-left"></i> Voltar</button>
+        <h1 class="page-title">${esc(topic)}</h1>${loadingBox()}`;
+      $("#back").onclick = () => openModule(moduleId);
+      refreshIcons();
+      const content = await getDefinition(topic, moduleId, "journey");
+      const qs = questionsFor(moduleId, topic);
+      renderLesson(moduleId, topic, content, qs);
+    }
+
+    function renderLesson(moduleId, topic, content, questions) {
+      const c = $("#screen");
+      const badge = content.source === "ia" ? '<span class="pill unlocked">✨ IA + web</span>' : '<span class="pill locked">📚 offline</span>';
+      let html = `<button class="btn ghost" id="back" style="margin-bottom:16px"><i data-lucide="arrow-left"></i> Voltar</button>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h1 class="page-title" style="margin:0">${esc(topic)}</h1>${badge}</div>
+        <div class="card" style="margin:16px 0"><p style="white-space:pre-wrap;line-height:1.6">${esc(content.def)}</p></div>
+        <div class="card" style="margin:16px 0"><h3 style="margin-top:0;font-size:1rem;color:var(--accent)">Exemplo</h3><pre style="overflow:auto;background:var(--bg);padding:14px;border-radius:10px;font-family:var(--font-title);font-size:.85rem"><code>${esc(content.ex)}</code></pre></div>
+        <div class="card" style="margin:16px 0"><h3 style="margin-top:0;font-size:1rem;color:var(--xp)">Analogia</h3><p style="line-height:1.6">${esc(content.analogy)}</p></div>
+        <h2 style="font-size:1.2rem">Hora de praticar</h2>
+        <div id="quiz"></div>`;
+      c.innerHTML = html;
+      $("#back").onclick = () => openModule(moduleId);
+      runQuiz(moduleId, topic, questions);
+      refreshIcons();
+    }
+
+    function runQuiz(moduleId, topic, questions) {
+      const quiz = $("#quiz");
+      let idx = 0, correctCount = 0, firstTryAll = true, attemptsThis = 0;
+      const lesson = STATE.progress.modules[moduleId].lessons[topic] || { completed: false, correct: 0, total: 0 };
+
+      function showQuestion() {
+        if (idx >= questions.length) return finishQuiz();
+        const q = questions[idx];
+        attemptsThis = 0;
+        const card = el("div", "card");
+        card.innerHTML = `<div style="color:var(--text-dim);font-size:.8rem">Pergunta ${idx + 1} de ${questions.length}</div>
+          <h3 style="margin:8px 0 14px">${esc(q.q)}</h3><div class="opts"></div>`;
+        const opts = card.querySelector(".opts");
+        q.options.forEach((opt, oi) => {
+          const b = el("button", "btn ghost question-opt", esc(opt));
+          b.onclick = () => answer(q, oi, b, opts, card);
+          opts.appendChild(b);
+        });
+        quiz.innerHTML = "";
+        quiz.appendChild(card);
+        refreshIcons();
+      }
+
+      function answer(q, choice, btn, opts, card) {
+        attemptsThis++;
+        if (choice === q.correct) {
+          btn.classList.add("correct");
+          [...opts.children].forEach(b => b.disabled = true);
+          correctCount++;
+          consecutiveCorrect++;
+          lesson.correct = (lesson.correct || 0) + 1;
+          lesson.total = (lesson.total || 0) + 1;
+          const base = XP.CORRECT + (attemptsThis === 1 ? XP.PERFECT : 0);
+          if (attemptsThis > 1) firstTryAll = false;
+          awardXp(base, { useStreak: true });
+          const fb = el("div", "msg ok", `<b>Acertou!</b> ${esc(q.explain)} ${multiplierFor(consecutiveCorrect) > 1 ? `<br>🔥 Sequência de ${consecutiveCorrect} — multiplicador ${multiplierFor(consecutiveCorrect)}x!` : ""}`);
+          card.appendChild(fb);
+          const next = el("button", "btn", idx + 1 >= questions.length ? "Concluir lição" : "Próxima pergunta");
+          next.style.marginTop = "12px";
+          next.onclick = () => { idx++; showQuestion(); };
+          card.appendChild(next);
+        } else {
+          firstTryAll = false;
+          consecutiveCorrect = 0;
+          btn.classList.add("wrong");
+          card.classList.add("shake");
+          setTimeout(() => card.classList.remove("shake"), 450);
+          if (!card.querySelector(".explain-box")) {
+            const fb = el("div", "msg error explain-box", `Não foi dessa vez, mas faz parte do processo! A resposta certa é "<b>${esc(q.options[q.correct])}</b>". ${esc(q.explain)} Tente novamente. 💡`);
+            card.appendChild(fb);
+          }
+        }
+      }
+
+      function finishQuiz() {
+        lesson.completed = true;
+        STATE.progress.modules[moduleId].lessons[topic] = lesson;
+        // atualiza score do módulo pela média de acertos
+        const mod = STATE.progress.modules[moduleId];
+        let cc = 0, tt = 0;
+        Object.values(mod.lessons).forEach(l => { cc += l.correct || 0; tt += l.total || 0; });
+        mod.score = tt ? Math.round((cc / tt) * 100) : 0;
+        // módulo completo se todas as lições do módulo foram feitas
+        const m = MODULES.find(x => x.id === moduleId);
+        const allDone = m.topics.every(t => mod.lessons[t] && mod.lessons[t].completed);
+        if (allDone && !mod.completed) {
+          mod.completed = true;
+          awardXp(XP.MODULE);
+          if (moduleId === "distribuidos" && mod.score === 100) grantBadge("mestre-distribuidos");
+          toast(`Módulo "${m.name}" concluído! +${XP.MODULE} XP 🎉`, "ok");
+        }
+        grantBadge("primeira-licao");
+        persist();
+        quiz.innerHTML = `<div class="card" style="text-align:center">
+          <div style="font-size:2.4rem">${firstTryAll ? "🌟" : "✅"}</div>
+          <h2>Lição concluída!</h2>
+          <p style="color:var(--text-dim)">Você acertou ${correctCount} de ${questions.length}. ${firstTryAll ? "Mandou muito bem — sem erros!" : "Continue praticando, você está evoluindo!"}</p>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px">
+            <button class="btn" id="next-topic"><i data-lucide="arrow-right"></i> Voltar ao módulo</button>
+          </div></div>`;
+        $("#next-topic").onclick = () => openModule(moduleId);
+        refreshIcons();
+      }
+
+      showQuestion();
+    }
+
+    // -------- ENTREVISTA --------
+    SCREENS.interview = function () {
+      const c = $("#screen");
+      c.innerHTML = `<h1 class="page-title">Modo Entrevista</h1>
+        <p class="page-sub">Simule uma entrevista técnica real e receba um relatório com pontos fortes e a melhorar.</p>
+        <div class="card">
+          <div class="field"><label>Área</label><select id="iv-area">${MODULES.map(m => `<option value="${m.id}">${esc(m.name)}</option>`).join("")}</select></div>
+          <div class="field"><label>Nível</label>
+            <div class="choice-row" id="iv-level">${["Júnior","Pleno","Sênior","Staff"].map((n,i)=>`<button class="choice${i===0?' selected':''}" data-v="${n}">${n}</button>`).join("")}</div>
+          </div>
+          <div class="field"><label>Duração</label>
+            <div class="choice-row" id="iv-dur">${[5,10,20].map((n,i)=>`<button class="choice${i===0?' selected':''}" data-v="${n}">${n} perguntas</button>`).join("")}</div>
+          </div>
+          <button class="btn" id="iv-start"><i data-lucide="play"></i> Iniciar entrevista</button>
+        </div>`;
+      setupChoiceGroup("#iv-level");
+      setupChoiceGroup("#iv-dur");
+      $("#iv-start").onclick = startInterview;
+      refreshIcons();
+    };
+
+    function setupChoiceGroup(sel) {
+      const group = $(sel);
+      group.querySelectorAll(".choice").forEach(b => {
+        b.onclick = () => { group.querySelectorAll(".choice").forEach(x => x.classList.remove("selected")); b.classList.add("selected"); };
+      });
+    }
+    function getChoice(sel) { const s = $(sel).querySelector(".choice.selected"); return s ? s.dataset.v : null; }
+
+    function startInterview() {
+      const area = $("#iv-area").value;
+      const level = getChoice("#iv-level");
+      const dur = parseInt(getChoice("#iv-dur"), 10);
+      if (!area || !level || !dur) { toast("Selecione área, nível e duração para começar.", "warn"); return; }
+      const m = MODULES.find(x => x.id === area);
+      // monta perguntas a partir do banco do módulo (offline)
+      const pool = [];
+      m.topics.forEach(t => questionsFor(area, t).forEach(q => pool.push({ ...q, topic: t })));
+      while (pool.length < dur) pool.push(...GENERIC_QUESTIONS(m.topics[pool.length % m.topics.length]));
+      const questions = shuffle(pool).slice(0, dur);
+      runInterview(m, level, dur, questions);
+    }
+    function shuffle(a) { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; }
+
+    function runInterview(module, level, dur, questions) {
+      const c = $("#screen");
+      let idx = 0, correct = 0;
+      function show() {
+        if (idx >= questions.length) return report();
+        const q = questions[idx];
+        c.innerHTML = `<h1 class="page-title">Entrevista · ${esc(module.name)}</h1>
+          <p class="page-sub">${level} · Pergunta ${idx + 1} de ${dur}</p>
+          <div class="card"><div style="color:var(--text-dim);font-size:.8rem">${esc(q.topic || "")}</div>
+          <h3 style="margin:8px 0 14px">${esc(q.q)}</h3><div class="opts"></div></div>`;
+        const opts = c.querySelector(".opts");
+        q.options.forEach((opt, oi) => {
+          const b = el("button", "btn ghost question-opt", esc(opt));
+          b.onclick = () => {
+            [...opts.children].forEach(x => x.disabled = true);
+            const ok = oi === q.correct;
+            if (ok) { correct++; b.classList.add("correct"); }
+            else { b.classList.add("wrong"); opts.children[q.correct].classList.add("correct"); }
+            const fb = el("div", "msg " + (ok ? "ok" : "error"), `${ok ? "Correto!" : "A resposta certa é \"" + esc(q.options[q.correct]) + "\"."} ${esc(q.explain)}`);
+            c.querySelector(".card").appendChild(fb);
+            const next = el("button", "btn", idx + 1 >= questions.length ? "Ver relatório" : "Próxima");
+            next.style.marginTop = "12px";
+            next.onclick = () => { idx++; show(); };
+            c.querySelector(".card").appendChild(next);
+          };
+          opts.appendChild(b);
+        });
+        refreshIcons();
+      }
+      function report() {
+        const score = Math.round((correct / dur) * 10);
+        const rate = correct / dur;
+        const gained = awardXp(interviewXp(score));
+        STATE.history.interviews.push({ area: module.id, nivel: level, duration: dur, score, date: new Date().toISOString() });
+        if (STATE.history.interviews.length > 1000) STATE.history.interviews.shift();
+        STATE.stats.answered += dur; STATE.stats.correct += correct;
+        if (rate === 1) grantBadge("entrevista-100");
+        const mod = STATE.progress.modules[module.id];
+        mod.score = Math.max(mod.score, Math.round(rate * 100));
+        persist();
+        const strong = rate >= 0.6 ? "bom domínio dos conceitos principais" : "boa disposição para encarar os desafios";
+        const weak = rate >= 0.8 ? "aprofundar casos extremos e trade-offs" : "revisar os fundamentos do tema";
+        c.innerHTML = `<h1 class="page-title">Relatório da Entrevista</h1>
+          <div class="card" style="text-align:center"><div style="font-size:2.6rem">${rate>=0.7?"🏆":rate>=0.4?"💪":"📚"}</div>
+            <div class="title-font" style="font-size:2.4rem;color:var(--xp)">${score}/10</div>
+            <p style="color:var(--text-dim)">Você acertou ${correct} de ${dur} · +${gained} XP</p></div>
+          <div class="card"><h3 style="color:var(--success);margin-top:0"><i data-lucide="thumbs-up"></i> Pontos fortes</h3><p>Você demonstrou ${strong}. Continue assim!</p></div>
+          <div class="card"><h3 style="color:var(--xp);margin-top:0"><i data-lucide="target"></i> A melhorar</h3><p>Recomendo ${weak}.</p></div>
+          <div class="card"><h3 style="color:var(--accent);margin-top:0"><i data-lucide="book-open"></i> Recomendação de estudo</h3><p>Revise o módulo "${esc(module.name)}" no Modo Jornada e use o Modo Revisão para reforçar os pontos fracos.</p></div>
+          <button class="btn" id="iv-again"><i data-lucide="rotate-ccw"></i> Nova entrevista</button>`;
+        $("#iv-again").onclick = () => navigate("interview");
+        refreshIcons();
+      }
+      show();
+    }
+
+    // -------- LIVRE --------
+    SCREENS.free = function () {
+      const c = $("#screen");
+      c.innerHTML = `<h1 class="page-title">Modo Livre</h1>
+        <p class="page-sub">Pesquise qualquer conceito técnico e aprenda sob demanda.</p>
+        <div class="card">
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <input type="text" id="free-q" maxlength="200" placeholder="Ex.: Circuit Breaker, RAG, CAP theorem..." style="flex:1" />
+            <button class="btn" id="free-go"><i data-lucide="search"></i> Buscar</button>
+          </div>
+        </div>
+        <div id="free-result"></div>
+        <h2 style="font-size:1.1rem;margin-top:24px">Buscas recentes</h2>
+        <div id="free-history" class="card"></div>`;
+      $("#free-go").onclick = doFreeSearch;
+      $("#free-q").addEventListener("keydown", e => { if (e.key === "Enter") doFreeSearch(); });
+      renderFreeHistory();
+      refreshIcons();
+    };
+
+    function renderFreeHistory() {
+      const box = $("#free-history");
+      if (!box) return;
+      const recent = [...STATE.history.searches].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 50);
+      if (recent.length === 0) { box.innerHTML = `<p style="color:var(--text-dim);margin:0">Nenhuma busca ainda. Comece explorando um conceito!</p>`; return; }
+      box.innerHTML = "";
+      recent.forEach(s => {
+        const row = el("div", "list-row", `<span><i data-lucide="clock"></i> ${esc(s.concept)}</span><button class="btn ghost" style="padding:6px 12px;min-height:auto">Rever</button>`);
+        row.querySelector("button").onclick = () => { $("#free-q").value = s.concept; doFreeSearch(); };
+        box.appendChild(row);
+      });
+      refreshIcons();
+    }
+
+    async function doFreeSearch() {
+      const input = $("#free-q");
+      const term = input.value.trim();
+      if (term.length < 1 || term.length > 200) { toast("Digite um conceito (1 a 200 caracteres).", "warn"); return; }
+      const res = $("#free-result");
+      res.innerHTML = `<div class="card">${loadingBox()}</div>`;
+      const content = await getDefinition(term, null, "free");
+      STATE.history.searches.push({ concept: term, date: new Date().toISOString() });
+      if (STATE.history.searches.length > 1000) STATE.history.searches.shift();
+      registerStudyDay(); updateHeader(); persist();
+      const inList = STATE.reviewList.includes(term);
+      const badge = content.source === "ia" ? '<span class="pill unlocked">✨ IA + web</span>' : '<span class="pill locked">📚 offline</span>';
+      res.innerHTML = `<div class="card">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">${esc(term)}</h2>${badge}</div>
+          <p style="white-space:pre-wrap;line-height:1.6;margin-top:12px">${esc(content.def)}</p>
+          <pre style="overflow:auto;background:var(--bg);padding:14px;border-radius:10px;font-size:.85rem;font-family:var(--font-title)"><code>${esc(content.ex)}</code></pre>
+          <p style="color:var(--text-dim)"><b style="color:var(--xp)">Analogia:</b> ${esc(content.analogy)}</p>
+          <div class="choice-row" style="margin-top:14px">
+            <button class="btn ghost" data-a="deep">Aprofundar</button>
+            <button class="btn ghost" data-a="code">Ver exemplo de código</button>
+            <button class="btn ghost" data-a="iv">Como aparece em entrevistas</button>
+            <button class="btn ghost" data-a="cmp">Comparar com X</button>
+          </div>
+          <button class="btn ${inList ? 'secondary' : ''}" id="free-add" style="margin-top:12px"><i data-lucide="bookmark"></i> ${inList ? 'Já está na revisão' : 'Adicionar à revisão'}</button>
+        </div>`;
+      res.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { input.value = term + (b.dataset.a === "cmp" ? " comparado com alternativas" : b.dataset.a === "iv" ? " em entrevistas técnicas" : b.dataset.a === "code" ? " exemplo de código" : " em profundidade"); doFreeSearch(); });
+      $("#free-add").onclick = () => {
+        if (STATE.reviewList.includes(term)) { toast("Este conceito já está na sua lista de revisão.", "info"); return; }
+        STATE.reviewList.push(term); persist();
+        toast("Adicionado à lista de revisão! 📌", "ok");
+        doFreeSearch();
+      };
+      renderFreeHistory();
+      refreshIcons();
+    }
+
+    // -------- REVISÃO --------
+    SCREENS.review = function () {
+      const c = $("#screen");
+      const weak = computeWeakTopics();
+      const plan = buildReviewPlan(weak);
+      let html = `<h1 class="page-title">Modo Revisão</h1><p class="page-sub">Reforce seus pontos fracos e os conceitos que você marcou.</p>`;
+      // lista de revisão marcada manualmente (antes do plano)
+      html += `<div class="card"><h3 style="margin-top:0"><i data-lucide="bookmark"></i> Sua lista de revisão</h3>`;
+      if (STATE.reviewList.length === 0) html += `<p style="color:var(--text-dim);margin:0">Nada marcado ainda. Use o Modo Livre para adicionar conceitos.</p>`;
+      else html += `<div id="rev-marked"></div>`;
+      html += `</div>`;
+      // plano automático
+      html += `<div class="card"><h3 style="margin-top:0"><i data-lucide="clipboard-list"></i> Plano de revisão automático</h3>`;
+      if (plan.length === 0) html += `<div class="msg ok">Você não tem tópicos fracos no momento. Excelente trabalho! 🎉 Continue praticando para manter o nível.</div>`;
+      else html += `<div id="rev-plan"></div>`;
+      html += `</div>`;
+      c.innerHTML = html;
+      if (STATE.reviewList.length) {
+        const box = $("#rev-marked");
+        STATE.reviewList.forEach(concept => {
+          const row = el("div", "list-row", `<span>${esc(concept)}</span>`);
+          const wrap = el("div", "", "");
+          const study = el("button", "btn ghost", "Revisar"); study.style.cssText = "padding:6px 12px;min-height:auto;margin-right:6px";
+          study.onclick = () => reviewTopic(concept, null);
+          const rm = el("button", "btn ghost", '<i data-lucide="x"></i>'); rm.style.cssText = "padding:6px 10px;min-height:auto";
+          rm.onclick = () => { STATE.reviewList = STATE.reviewList.filter(x => x !== concept); persist(); navigate("review"); };
+          wrap.appendChild(study); wrap.appendChild(rm); row.appendChild(wrap);
+          box.appendChild(row);
+        });
+      }
+      if (plan.length) {
+        const box = $("#rev-plan");
+        plan.forEach((t, i) => {
+          const row = el("div", "list-row", `<span><b>${i + 1}.</b> ${esc(t.name)} <span style="color:var(--text-dim)">(${Math.round(t.rate * 100)}% de acerto)</span></span>`);
+          const b = el("button", "btn ghost", "Revisar"); b.style.cssText = "padding:6px 12px;min-height:auto";
+          b.onclick = () => reviewTopic(t.name, t.id);
+          row.appendChild(b); box.appendChild(row);
+        });
+      }
+      refreshIcons();
+    };
+
+    async function reviewTopic(topic, moduleId) {
+      const c = $("#screen");
+      const before = moduleId ? (STATE.progress.modules[moduleId].score || 0) : null;
+      c.innerHTML = `<button class="btn ghost" id="back" style="margin-bottom:16px"><i data-lucide="arrow-left"></i> Voltar</button><h1 class="page-title">Revisão: ${esc(topic)}</h1>${loadingBox("Preparando sua microlição...")}`;
+      $("#back").onclick = () => navigate("review");
+      refreshIcons();
+      const content = await getDefinition(topic, moduleId, "review");
+      let qs = questionsFor(moduleId || "", topic);
+      while (qs.length < 3) qs = qs.concat(GENERIC_QUESTIONS(topic));
+      qs = qs.slice(0, 3);
+      renderReviewLesson(topic, moduleId, content, qs, before);
+    }
+
+    function renderReviewLesson(topic, moduleId, content, questions, before) {
+      const c = $("#screen");
+      c.innerHTML = `<button class="btn ghost" id="back" style="margin-bottom:16px"><i data-lucide="arrow-left"></i> Voltar</button>
+        <h1 class="page-title">Revisão: ${esc(topic)}</h1>
+        <div class="card"><p style="white-space:pre-wrap;line-height:1.6">${esc(content.def)}</p>
+        <p style="color:var(--text-dim)"><b style="color:var(--xp)">Analogia:</b> ${esc(content.analogy)}</p></div>
+        <h2 style="font-size:1.1rem">3 perguntas de fixação</h2><div id="quiz"></div>`;
+      $("#back").onclick = () => navigate("review");
+      let idx = 0, correct = 0;
+      const quiz = $("#quiz");
+      function show() {
+        if (idx >= questions.length) return done();
+        const q = questions[idx];
+        quiz.innerHTML = `<div class="card"><div style="color:var(--text-dim);font-size:.8rem">Pergunta ${idx + 1} de ${questions.length}</div><h3 style="margin:8px 0 14px">${esc(q.q)}</h3><div class="opts"></div></div>`;
+        const opts = quiz.querySelector(".opts");
+        q.options.forEach((opt, oi) => {
+          const b = el("button", "btn ghost question-opt", esc(opt));
+          b.onclick = () => {
+            [...opts.children].forEach(x => x.disabled = true);
+            const ok = oi === q.correct;
+            if (ok) { correct++; b.classList.add("correct"); awardXp(XP.CORRECT, { useStreak: true }); }
+            else { b.classList.add("wrong"); opts.children[q.correct].classList.add("correct"); consecutiveCorrect = 0; }
+            quiz.querySelector(".card").appendChild(el("div", "msg " + (ok ? "ok" : "error"), esc(q.explain)));
+            const next = el("button", "btn", idx + 1 >= questions.length ? "Concluir" : "Próxima"); next.style.marginTop = "12px";
+            next.onclick = () => { idx++; show(); };
+            quiz.querySelector(".card").appendChild(next);
+          };
+          opts.appendChild(b);
+        });
+        refreshIcons();
+      }
+      function done() {
+        const after = Math.round((correct / questions.length) * 100);
+        if (moduleId) { STATE.progress.modules[moduleId].score = Math.max(STATE.progress.modules[moduleId].score, after); persist(); }
+        quiz.innerHTML = `<div class="card" style="text-align:center"><div style="font-size:2.2rem">📈</div><h2>Revisão concluída!</h2>
+          ${before != null ? `<p>Desempenho antes: <b>${before}%</b> → depois: <b style="color:var(--success)">${after}%</b></p>` : `<p>Você acertou ${correct} de ${questions.length}.</p>`}
+          <button class="btn" id="rev-back"><i data-lucide="arrow-left"></i> Voltar à revisão</button></div>`;
+        $("#rev-back").onclick = () => navigate("review");
+        refreshIcons();
+      }
+      show();
+      refreshIcons();
+    }
+
+    // -------- PROGRESSO --------
+    SCREENS.progress = function () {
+      const c = $("#screen");
+      const total = STATE.stats.answered, acc = STATE.stats.correct;
+      const rate = total ? Math.round((acc / total) * 100) : 0;
+      c.innerHTML = `<h1 class="page-title">Seu Progresso</h1><p class="page-sub">Acompanhe sua evolução por área e ao longo do tempo.</p>
+        <div class="grid cols-3">
+          <div class="card" style="text-align:center"><div class="title-font" style="font-size:1.8rem;color:var(--accent)">${total}</div><div style="color:var(--text-dim)">Perguntas respondidas</div></div>
+          <div class="card" style="text-align:center"><div class="title-font" style="font-size:1.8rem;color:var(--success)">${rate}%</div><div style="color:var(--text-dim)">Taxa de acerto</div></div>
+          <div class="card" style="text-align:center"><div class="title-font" style="font-size:1.8rem;color:var(--xp)">${STATE.progress.streak}</div><div style="color:var(--text-dim)">Ofensiva (dias)</div></div>
+        </div>
+        <div class="card" style="margin-top:16px"><h3 style="margin-top:0">Proficiência por módulo</h3><div class="radar-wrap" id="radar"></div></div>
+        <div class="card"><h3 style="margin-top:0">Atividade (últimas semanas)</h3><div class="heatmap" id="heatmap"></div></div>
+        <div class="card"><h3 style="margin-top:0">Histórico de entrevistas</h3><div id="iv-hist"></div></div>
+        <div class="card"><h3 style="margin-top:0">Conquistas</h3><div class="badge-grid" id="badges"></div></div>`;
+      drawRadar();
+      drawHeatmap();
+      renderIvHistory();
+      renderBadges();
+      refreshIcons();
+    };
+
+    function drawRadar() {
+      const box = $("#radar");
+      const n = MODULES.length, size = 320, cx = size / 2, cy = size / 2, R = 120;
+      const pts = MODULES.map((m, i) => {
+        const val = (STATE.progress.modules[m.id].score || 0) / 100;
+        const ang = (Math.PI * 2 * i) / n - Math.PI / 2;
+        return { x: cx + Math.cos(ang) * R * val, y: cy + Math.sin(ang) * R * val, ax: cx + Math.cos(ang) * R, ay: cy + Math.sin(ang) * R, label: m.name };
+      });
+      const grid = [0.25, 0.5, 0.75, 1].map(g => `<polygon points="${MODULES.map((m, i) => { const ang = (Math.PI * 2 * i) / n - Math.PI / 2; return `${cx + Math.cos(ang) * R * g},${cy + Math.sin(ang) * R * g}`; }).join(" ")}" fill="none" stroke="#243049" stroke-width="1"/>`).join("");
+      const axes = pts.map(p => `<line x1="${cx}" y1="${cy}" x2="${p.ax}" y2="${p.ay}" stroke="#243049" stroke-width="1"/>`).join("");
+      const poly = `<polygon points="${pts.map(p => `${p.x},${p.y}`).join(" ")}" fill="rgba(0,212,255,0.25)" stroke="#00d4ff" stroke-width="2"/>`;
+      box.innerHTML = `<svg viewBox="0 0 ${size} ${size}" width="100%" style="max-width:340px">${grid}${axes}${poly}${pts.map(p => `<circle cx="${p.x}" cy="${p.y}" r="3" fill="#ffd700"/>`).join("")}</svg>`;
+    }
+    function drawHeatmap() {
+      const box = $("#heatmap");
+      const cells = [];
+      const today = new Date();
+      for (let i = 48; i >= 0; i--) {
+        const d = new Date(today); d.setDate(d.getDate() - i);
+        const count = STATE.stats.activity[dayKey(d)] || 0;
+        const op = count === 0 ? 0.08 : Math.min(1, 0.25 + count * 0.2);
+        cells.push(`<div class="heat-cell" title="${d.toLocaleDateString('pt-BR')}: ${count} atividades" style="background:rgba(0,212,255,${op})"></div>`);
+      }
+      box.innerHTML = cells.join("");
+    }
+    function renderIvHistory() {
+      const box = $("#iv-hist");
+      if (!STATE.history.interviews.length) { box.innerHTML = `<p style="color:var(--text-dim);margin:0">Nenhuma entrevista realizada ainda.</p>`; return; }
+      box.innerHTML = "";
+      [...STATE.history.interviews].reverse().forEach(iv => {
+        const m = MODULES.find(x => x.id === iv.area);
+        box.appendChild(el("div", "list-row", `<span>${esc(m ? m.name : iv.area)} · ${esc(iv.nivel)} · ${iv.duration}q</span><b style="color:var(--xp)">${iv.score}/10</b>`));
+      });
+    }
+    function renderBadges() {
+      const box = $("#badges");
+      box.innerHTML = "";
+      BADGES.forEach(b => {
+        const earned = STATE.badges.includes(b.id);
+        box.appendChild(el("div", "badge " + (earned ? "earned" : "locked"), `<div class="emoji">${b.emoji}</div><div class="bname">${esc(b.name)}</div><div class="bdesc">${esc(b.desc)}</div>`));
+      });
+    }
+
+    // -------- CONFIGURAÇÕES --------
+    SCREENS.settings = function () {
+      const c = $("#screen");
+      const hasKey = KeyMgr.has();
+      c.innerHTML = `<h1 class="page-title">Configurações</h1><p class="page-sub">Gerencie seus dados e o enriquecimento por IA.</p>
+        <div class="card"><h3 style="margin-top:0"><i data-lucide="sparkles"></i> Chave de API (opcional)</h3>
+          <p style="color:var(--text-dim)">A plataforma funciona <b>100% offline</b> com conteúdo embutido. Se quiser respostas geradas por IA com busca na web em tempo real, informe uma chave da Anthropic.</p>
+          <div class="msg warn"><i data-lucide="shield-alert"></i> Aviso de segurança: a chave é usada diretamente no navegador e fica exposta no cliente. Ela é guardada apenas na sessão (sessionStorage) e nunca entra na exportação de progresso.</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <input type="password" id="api-key" placeholder="${hasKey ? '•••••••••• (chave salva)' : 'sk-ant-...'}" style="flex:1" />
+            <button class="btn" id="save-key">Salvar</button>
+            ${hasKey ? '<button class="btn danger" id="clear-key">Remover</button>' : ''}
+          </div>
+        </div>
+        <div class="card"><h3 style="margin-top:0"><i data-lucide="database"></i> Dados</h3>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn ghost" id="export"><i data-lucide="download"></i> Exportar progresso</button>
+            <button class="btn ghost" id="import"><i data-lucide="upload"></i> Importar progresso</button>
+            <button class="btn danger" id="reset"><i data-lucide="trash-2"></i> Resetar tudo</button>
+          </div>
+          <input type="file" id="import-file" accept="application/json" class="hidden" />
+        </div>`;
+      $("#save-key").onclick = () => { const v = $("#api-key").value.trim(); if (!v) { toast("Informe uma chave válida.", "warn"); return; } KeyMgr.set(v); toast("Chave salva nesta sessão.", "ok"); navigate("settings"); };
+      const ck = $("#clear-key"); if (ck) ck.onclick = () => { KeyMgr.clear(); toast("Chave removida.", "ok"); navigate("settings"); };
+      $("#export").onclick = exportProgress;
+      $("#import").onclick = () => $("#import-file").click();
+      $("#import-file").onchange = importProgress;
+      $("#reset").onclick = resetProgress;
+      refreshIcons();
+    };
+
+    function exportProgress() {
+      const json = JSON.stringify(STATE, null, 2); // STATE nunca contém a chave de API
+      const blob = new Blob([json], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = el("a");
+      const name = STATE.user.name.replace(/[^a-z0-9]/gi, "-").toLowerCase();
+      a.href = url; a.download = `progresso-${name}-${dayKey(new Date())}.json`;
+      a.click(); URL.revokeObjectURL(url);
+      toast("Progresso exportado!", "ok");
+    }
+    function importProgress(e) {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (!confirm("Importar este arquivo vai sobrescrever seu progresso atual. Continuar?")) { e.target.value = ""; return; }
+        let parsed;
+        try { parsed = JSON.parse(reader.result); } catch { toast("Arquivo não é um JSON válido.", "error"); return; }
+        const valid = validateState(parsed);
+        if (!valid) { toast("O arquivo não tem a estrutura esperada de progresso.", "error"); return; }
+        STATE = valid; persist(); renderShell();
+        toast("Progresso importado com sucesso!", "ok");
+      };
+      reader.readAsText(file);
+    }
+    function resetProgress() {
+      if (!confirm("Tem certeza que deseja resetar TODO o seu progresso?")) return;
+      if (!confirm("Esta ação é irreversível. Confirmar definitivamente?")) return;
+      try { sessionStorage.removeItem(STORAGE_KEY); } catch {}
+      STATE = null;
+      toast("Progresso resetado.", "ok");
+      boot();
+    }
+
+    // ====================================================================
+    //  ONBOARDING
+    // ====================================================================
+    function renderOnboarding() {
+      const app = $("#app");
+      let sel = { cargo: null, nivel: null };
+      app.innerHTML = `<div class="center-wrap"><div class="card onboard-card">
+        <div class="welcome-hero"><h1>Tech Quest</h1><p style="color:var(--text-dim)">Sua jornada gamificada rumo à entrevista dos sonhos começa agora.</p></div>
+        <div class="field"><label>Como podemos te chamar?</label><input type="text" id="ob-name" maxlength="50" placeholder="Seu nome" /></div>
+        <div class="field"><label>Seu cargo atual</label><select id="ob-cargo"><option value="">Selecione...</option>${CARGOS.map(c => `<option value="${c}">${c}</option>`).join("")}</select></div>
+        <div class="field"><label>Seu nível de conhecimento</label><div class="choice-row" id="ob-nivel">
+          ${NIVEIS.map(n => `<button class="choice" data-v="${n.id}"><div class="ic"><i data-lucide="${n.icon}"></i></div>${n.id}<small>${n.desc}</small></button>`).join("")}
+        </div></div>
+        <div id="ob-msg"></div>
+        <button class="btn" id="ob-go" style="width:100%"><i data-lucide="rocket"></i> Iniciar jornada</button>
+      </div></div>`;
+      const nivelGroup = $("#ob-nivel");
+      nivelGroup.querySelectorAll(".choice").forEach(b => b.onclick = () => { nivelGroup.querySelectorAll(".choice").forEach(x => x.classList.remove("selected")); b.classList.add("selected"); sel.nivel = b.dataset.v; });
+      $("#ob-go").onclick = () => {
+        const name = $("#ob-name").value.trim();
+        const cargo = $("#ob-cargo").value;
+        const nivel = sel.nivel;
+        const missing = [];
+        if (!name) missing.push("nome");
+        if (name.length > 50) missing.push("nome com até 50 caracteres");
+        if (!cargo) missing.push("cargo");
+        if (!nivel) missing.push("nível");
+        if (missing.length) { $("#ob-msg").innerHTML = `<div class="msg error">Preencha: ${missing.join(", ")}.</div>`; return; }
+        $("#ob-msg").innerHTML = `<div class="msg ok">Tudo pronto, ${esc(name)}! Que comece a sua evolução. 🚀</div>`;
+        STATE = createInitialState({ name, cargo, nivel });
+        persist();
+        setTimeout(() => { renderShell(); navigate("journey"); }, 900);
+      };
+      refreshIcons();
+    }
+
+    // ====================================================================
+    //  BOOTSTRAP
+    // ====================================================================
+    function boot() {
+      STATE = loadState();
+      if (STATE && isValidUser(STATE.user)) {
+        renderShell();
+        if (streakAtRisk()) setTimeout(() => toast(`Sua ofensiva de ${STATE.progress.streak} dia(s) está em risco — estude algo hoje! 🔥`, "warn"), 600);
+      } else {
+        renderOnboarding();
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", boot);
+    if (document.readyState !== "loading") boot();
+</script>
+  </body>
+</html>
